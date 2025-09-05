@@ -1,0 +1,79 @@
+<!-- no need to change the prewritten code.
+complete the script tag code. -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Task Management App</title>
+</head>
+
+<body>
+    <div id="task-form">
+        <!-- Create a form to add new tasks -->
+        <form id="create-task-form">
+            <input type="text" id="task-text" placeholder="Enter a new task" required>
+            <button id="create-task" type="submit">Add Task</button>
+        </form>
+    </div>
+
+    <div id="task-list">
+        <!-- Tasks will be displayed here -->
+    </div>
+
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io.connect('http://localhost:3000');
+
+        // -------------------write your code here.--------------------
+
+        const createTaskForm = document.getElementById('create-task-form');
+        const taskList = document.getElementById('task-list');
+        const taskInput = document.getElementById('task-text');
+
+        // Helper to render a task
+        function renderTask(task){
+            const taskElement = document.createElement('div');
+            taskElement.setAttribute("data-id", task._id);
+            taskElement.innerHTML = `${task.text} <button onClick='deleteTask('${task._id}')'>Delete</button>`;
+            taskList.appendChild(taskElement);
+        }
+
+        //add a new task 
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = taskInput.value;
+            if(text.trim() !== ""){
+                socket.emit("addTask", text);
+                taskInput.value = "";
+            }
+        });
+
+        //Handle initial load
+        socket.on("loadTasks", (tasks)=>{
+            taskList.innerHTML = "";
+            tasks.forEach(renderTask);
+        })
+
+        //Handle addTask broadcast
+        socket.on("addTask", (task)=>{
+            renderTask(task);
+        })
+
+        //Handle deleteTask broadcast
+        socket.on("deleteTask", (taskId)=>{
+            const taskElement = document.querySelector(`[data-id='${taskId}']`);
+            if(taskElement){
+                tasklist.removeChild(taskElement);
+            }
+        });
+
+        //Delete function (calls server)
+        function deleteTask(taskId){
+            socket.emit("deleteTask", taskId);
+        }
+
+    </script>
+</body>
+
+</html>
